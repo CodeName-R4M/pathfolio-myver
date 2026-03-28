@@ -1,0 +1,442 @@
+================================================================================
+                    PATHBRIDGE PORTFOLIO GENERATOR - API ROUTES
+================================================================================
+
+BASE URL: http://localhost:8000
+
+--------------------------------------------------------------------------------
+1. GET /
+--------------------------------------------------------------------------------
+DESCRIPTION : Home page - Returns API info and available templates
+REQUEST BODY: None
+RESPONSE    :
+{
+    "message": "PathBridge Portfolio Generator API",
+    "available_templates": [
+        {"name": "Modern",   "file": "template_modern.html",   "description": "Modern glassmorphism design with video background"},
+        {"name": "Creative", "file": "template_creative.html", "description": "Creative design with animations and unique layouts"},
+        {"name": "Minimal",  "file": "tamplate_minimal.html",  "description": "Clean minimal design focused on content"}
+    ],
+    "endpoints": {
+        "GET /templates"              : "Get available templates",
+        "GET /api/templates"          : "Template API - Get available templates",
+        "GET /api/template/<name>"    : "Template API - Get specific template",
+        "POST /"                      : "Generate portfolio with template and data",
+        "POST /generate"              : "Generate portfolio with template and data"
+    }
+}
+
+
+--------------------------------------------------------------------------------
+2. POST /   (same endpoint as above, different method)
+--------------------------------------------------------------------------------
+DESCRIPTION : Generate portfolio (delegates to /generate internally)
+REQUEST BODY: Same as POST /generate (see route #6 below)
+RESPONSE    : Same as POST /generate
+
+
+--------------------------------------------------------------------------------
+3. GET /templates
+--------------------------------------------------------------------------------
+DESCRIPTION : Returns list of all available templates
+REQUEST BODY: None
+RESPONSE    :
+{
+    "templates": [
+        {"name": "Modern",   "file": "template_modern.html",   "description": "Modern glassmorphism design with video background"},
+        {"name": "Creative", "file": "template_creative.html", "description": "Creative design with animations and unique layouts"},
+        {"name": "Minimal",  "file": "tamplate_minimal.html",  "description": "Clean minimal design focused on content"}
+    ]
+}
+
+
+--------------------------------------------------------------------------------
+4. GET /template
+--------------------------------------------------------------------------------
+DESCRIPTION : Returns list of all available templates
+REQUEST BODY: None
+RESPONSE    :
+{
+    "templates": [
+        {"name": "Modern",   "file": "template_modern.html",   "description": "Modern glassmorphism design with video background"},
+        {"name": "Creative", "file": "template_creative.html", "description": "Creative design with animations and unique layouts"},
+        {"name": "Minimal",  "file": "tamplate_minimal.html",  "description": "Clean minimal design focused on content"}
+    ]
+}
+
+
+--------------------------------------------------------------------------------
+5. POST /template
+--------------------------------------------------------------------------------
+DESCRIPTION : Either selects a template (if only templateName is sent) OR
+              generates a full portfolio (if full portfolio data is sent)
+
+--- CASE A: Template Selection (only templateName in body) ---
+REQUEST BODY:
+{
+    "templateName": "Modern"
+}
+
+RESPONSE:
+{
+    "success": true,
+    "message": "Template Modern selected",
+    "selected_template": "Modern"
+}
+
+ERROR RESPONSE (missing templateName):
+{
+    "success": false,
+    "error": "templateName is required"
+}   [HTTP 400]
+
+--- CASE B: Portfolio Generation (full data in body) ---
+REQUEST BODY & RESPONSE: Same as POST /generate (see route #6 below)
+
+
+--------------------------------------------------------------------------------
+6. POST /generate
+--------------------------------------------------------------------------------
+DESCRIPTION : Main portfolio generation endpoint. Accepts portfolio data,
+              optionally fetches GitHub repos, enhances content with AI,
+              renders the selected HTML template, and saves to output/portfolio.html
+
+REQUEST BODY (minimum required):
+{
+    "templateName": "Modern",
+    "name": "John Doe"
+}
+
+REQUEST BODY (full example):
+{
+    "templateName"  : "Modern",
+    "name"          : "John Doe",
+    "title"         : "Full Stack Developer",
+    "email"         : "john@example.com",
+    "phone"         : "+1 234 567 8900",
+    "location"      : "San Francisco, CA",
+    "about"         : "Passionate developer with 5 years of experience building web apps.",
+    "githubUrl"     : "https://github.com/johndoe",
+    "linkedinUrl"   : "https://linkedin.com/in/johndoe",
+    "skills"        : ["Python", "JavaScript", "React", "Flask", "PostgreSQL"],
+    "projects"      : [
+        {
+            "name"        : "Portfolio Generator",
+            "description" : "A tool that auto-generates portfolio websites.",
+            "url"         : "https://github.com/johndoe/portfolio-gen",
+            "language"    : "Python"
+        },
+        {
+            "name"        : "E-Commerce App",
+            "description" : "Full stack shopping app with payments.",
+            "url"         : "https://github.com/johndoe/ecommerce",
+            "language"    : "JavaScript"
+        }
+    ],
+    "experience"    : [
+        {
+            "company"   : "Tech Corp",
+            "role"      : "Senior Developer",
+            "duration"  : "2021 - Present",
+            "details"   : "Led a team of 5 engineers building microservices."
+        }
+    ],
+    "education"     : [
+        {
+            "institution" : "MIT",
+            "degree"      : "B.Sc. Computer Science",
+            "year"        : "2019"
+        }
+    ]
+}
+
+NOTE: If "githubUrl" is provided and "projects" is NOT provided, the backend
+      will automatically fetch up to 6 non-forked repos from GitHub API.
+
+NOTE: "templateName" options are: "Modern" | "Creative" | "Minimal"
+
+SUCCESS RESPONSE:
+{
+    "success"      : true,
+    "message"      : "Portfolio generated successfully",
+    "output_path"  : "output/portfolio.html",
+    "template_used": "Modern"
+}
+
+ERROR RESPONSES:
+{
+    "error": "No JSON data provided"
+}   [HTTP 400]
+
+{
+    "error": "Portfolio data with name is required"
+}   [HTTP 400]
+
+{
+    "error": "Template Modern not supported. Available: Modern, Creative, Minimal"
+}   [HTTP 400]
+
+{
+    "error": "Template file template_modern.html not found"
+}   [HTTP 404]
+
+{
+    "error": "<exception message>"
+}   [HTTP 500]
+
+
+--------------------------------------------------------------------------------
+7. POST /preview
+--------------------------------------------------------------------------------
+DESCRIPTION : Generates portfolio HTML and returns it as a string (does NOT
+              save to disk). Useful for live preview in the frontend.
+
+REQUEST BODY:
+{
+    "templateName": "Creative",
+    "data": {
+        "name"     : "Jane Smith",
+        "title"    : "UI/UX Designer",
+        "email"    : "jane@example.com",
+        "about"    : "Creative designer who loves clean interfaces.",
+        "skills"   : ["Figma", "CSS", "React"],
+        "projects" : [
+            {
+                "name"        : "Design System",
+                "description" : "A reusable component library.",
+                "url"         : "https://github.com/janesmith/design-system",
+                "language"    : "CSS"
+            }
+        ]
+    }
+}
+
+SUCCESS RESPONSE:
+{
+    "success"     : true,
+    "html_content": "<!DOCTYPE html><html>... (full rendered HTML string) ...</html>"
+}
+
+ERROR RESPONSES:
+{
+    "error": "Template name and data are required"
+}   [HTTP 400]
+
+{
+    "error": "Template Creative not supported"
+}   [HTTP 400]
+
+{
+    "error": "<exception message>"
+}   [HTTP 500]
+
+
+--------------------------------------------------------------------------------
+8. GET /api/templates
+--------------------------------------------------------------------------------
+DESCRIPTION : API version of template listing
+REQUEST BODY: None
+RESPONSE    :
+{
+    "success"  : true,
+    "templates": [
+        {"name": "Modern",   "file": "template_modern.html",   "description": "Modern glassmorphism design with video background"},
+        {"name": "Creative", "file": "template_creative.html", "description": "Creative design with animations and unique layouts"},
+        {"name": "Minimal",  "file": "tamplate_minimal.html",  "description": "Clean minimal design focused on content"}
+    ]
+}
+
+
+--------------------------------------------------------------------------------
+9. GET /api/template/<template_name>
+--------------------------------------------------------------------------------
+DESCRIPTION : Returns details of a single template by name
+REQUEST BODY: None
+URL EXAMPLE : GET /api/template/Modern
+
+SUCCESS RESPONSE:
+{
+    "success" : true,
+    "template": {
+        "name"       : "Modern",
+        "file"       : "template_modern.html",
+        "description": "Modern glassmorphism design with video background"
+    }
+}
+
+ERROR RESPONSE:
+{
+    "success": false,
+    "error"  : "Template Modern not found"
+}   [HTTP 404]
+
+
+--------------------------------------------------------------------------------
+10. GET /portfolio-templates
+--------------------------------------------------------------------------------
+DESCRIPTION : Returns all templates and the currently selected template from session
+REQUEST BODY: None
+RESPONSE    :
+{
+    "success"          : true,
+    "templates"        : [
+        {"name": "Modern",   "file": "template_modern.html",   "description": "Modern glassmorphism design with video background"},
+        {"name": "Creative", "file": "template_creative.html", "description": "Creative design with animations and unique layouts"},
+        {"name": "Minimal",  "file": "tamplate_minimal.html",  "description": "Clean minimal design focused on content"}
+    ],
+    "selected_template": "Modern"
+}
+
+NOTE: "selected_template" will be null if no template has been selected yet in the session.
+
+
+--------------------------------------------------------------------------------
+11. POST /portfolio-templates
+--------------------------------------------------------------------------------
+DESCRIPTION : Saves the selected template into the server session for use
+              by /generate-portfolio later.
+
+REQUEST BODY:
+{
+    "templateName": "Minimal"
+}
+
+SUCCESS RESPONSE:
+{
+    "success"          : true,
+    "message"          : "Template Minimal selected",
+    "selected_template": "Minimal"
+}
+
+ERROR RESPONSE:
+{
+    "success": false,
+    "error"  : "templateName is required"
+}   [HTTP 400]
+
+
+--------------------------------------------------------------------------------
+12. POST /generate-portfolio
+--------------------------------------------------------------------------------
+DESCRIPTION : Generates the portfolio using the template previously stored in
+              the session via POST /portfolio-templates. Portfolio data is
+              provided in the request body (WITHOUT templateName field).
+
+REQUEST BODY (minimum required):
+{
+    "name": "Alex Johnson"
+}
+
+REQUEST BODY (full example):
+{
+    "name"       : "Alex Johnson",
+    "title"      : "Backend Engineer",
+    "email"      : "alex@example.com",
+    "phone"      : "+44 7700 900000",
+    "location"   : "London, UK",
+    "about"      : "Engineer specialising in scalable Python systems.",
+    "githubUrl"  : "https://github.com/alexj",
+    "linkedinUrl": "https://linkedin.com/in/alexj",
+    "skills"     : ["Python", "Django", "Docker", "AWS", "Redis"],
+    "projects"   : [
+        {
+            "name"       : "API Gateway",
+            "description": "High-performance API gateway in Python.",
+            "url"        : "https://github.com/alexj/api-gateway",
+            "language"   : "Python"
+        }
+    ],
+    "experience" : [
+        {
+            "company" : "StartupXYZ",
+            "role"    : "Backend Developer",
+            "duration": "2020 - Present",
+            "details" : "Built REST APIs serving 1M+ requests/day."
+        }
+    ],
+    "education"  : [
+        {
+            "institution": "University of London",
+            "degree"     : "M.Sc. Software Engineering",
+            "year"       : "2020"
+        }
+    ]
+}
+
+NOTE: Template is taken from session (set via POST /portfolio-templates).
+      Defaults to "Modern" if no session template is set.
+NOTE: If "githubUrl" is provided and "projects" is absent, GitHub repos
+      are auto-fetched (up to 6 non-forked repos).
+
+SUCCESS RESPONSE:
+{
+    "success"      : true,
+    "message"      : "Portfolio generated successfully",
+    "output_path"  : "output/portfolio.html",
+    "template_used": "Minimal"
+}
+
+ERROR RESPONSES:
+{
+    "error": "No portfolio data provided"
+}   [HTTP 400]
+
+{
+    "error": "Template Minimal not supported"
+}   [HTTP 400]
+
+{
+    "error": "Template file tamplate_minimal.html not found"
+}   [HTTP 404]
+
+{
+    "error": "<exception message>"
+}   [HTTP 500]
+
+
+--------------------------------------------------------------------------------
+13. GET /download-html
+--------------------------------------------------------------------------------
+DESCRIPTION : Downloads the last generated portfolio as an HTML file.
+              The file must have been generated first via /generate or
+              /generate-portfolio.
+REQUEST BODY: None
+RESPONSE    : Binary file download (portfolio.html)
+              Content-Disposition: attachment; filename="portfolio.html"
+              Content-Type: text/html
+
+ERROR RESPONSE (if no portfolio exists yet):
+{
+    "error": "Portfolio not found. Please generate a portfolio first."
+}   [HTTP 404]
+
+{
+    "error": "<exception message>"
+}   [HTTP 500]
+
+
+================================================================================
+                          TYPICAL WORKFLOW SEQUENCE
+================================================================================
+
+FLOW A — Single-step generation (recommended for API clients):
+  1. POST /generate          → send all data + templateName → get portfolio
+
+FLOW B — Two-step (session-based, for frontend):
+  1. POST /portfolio-templates  → send { "templateName": "Creative" }
+  2. POST /generate-portfolio   → send portfolio data (no templateName needed)
+  3. GET  /download-html        → download the generated portfolio.html
+
+================================================================================
+                              AVAILABLE TEMPLATES
+================================================================================
+
+  Name       | File                   | Notes
+  -----------|------------------------|---------------------------------------
+  Modern     | template_modern.html   | Glassmorphism + video background
+  Creative   | template_creative.html | Animated, unique layout
+  Minimal    | tamplate_minimal.html  | Clean, content-focused
+                                        (note: typo in filename is intentional
+                                         — matches actual file on disk)
+
+================================================================================
